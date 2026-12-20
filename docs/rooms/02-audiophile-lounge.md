@@ -1,11 +1,14 @@
 # Room 2 — Driver's Private Audiophile Lounge
 
-- **Milestone Tag**: `v0.2.0-room2`
-- **Primary Files**: `lounge-app/`, `bridge/`, `lyric_sync.js`, `time_solar.js`, `tools/lounge_host.py`, `tools/render_lounge.py`, `tools/export_garage44_glb.py`
+![Room 2 Audiophile Lounge Live Playback](../gambar/room2-live.jpg)
+
+| Base Preview | Night Phase |
+|---|---|
+| ![Room 2 Base Preview](../gambar/room2-lounge.jpg) | ![Room 2 Night Phase](../gambar/room2-night.jpg) |
 
 ## Overview
 
-Interactive audiophile lounge synced to real-time music playback and 4 solar phases. Backed by both a Three.js web frontend (`lounge-app/`) and the native Rust compositor (`lounge-rs/`).
+Interactive audiophile lounge synced to real-time music playback and 4 solar phases. Backed by both a Three.js web frontend (`lounge-app/`) and the native Rust compositor (`lounge-rs/`). Features a live TV panel (MV streaming or Ken-Burns album art fallback), credenza synced lyrics, vinyl glint & tube glow ambient layers, and an interactive glass coffee-table controller.
 
 ## Subsystems
 
@@ -20,7 +23,7 @@ Interactive audiophile lounge synced to real-time music playback and 4 solar pha
 ## Tests
 
 ```bash
-cd lounge-app && npm test
+cd lounge-app && node --test tests/*.test.js
 python3 -m unittest discover -s bridge/tests -p 'test_*.py'
 node tools/test_lyric_sync.js
 node tools/test_time_solar.js

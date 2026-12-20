@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+*~
+*.bak
+lounge-rs/target/
+oci-exporter/vitrine-oci-exporter

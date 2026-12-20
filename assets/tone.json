@@ -1,0 +1,29 @@
+{
+ "plate_mean": 0.07439123491357766,
+ "plate_median": 0.07293989495588957,
+ "plate_red_pct": 0.0,
+ "plate_corner": 0.05560944352217579,
+ "ref_mean": 0.08719962613626142,
+ "ref_median": 0.07450980392156863,
+ "ref_red_pct": 2.257610689215766,
+ "ref_corner": 0.054040280803679494,
+ "plate_area_pct": 52.37770061728395,
+ "plate_weave_px": 13.862174325035692,
+ "plate_weave_deg": 133.87669728592456,
+ "plate_weave_std": 0.20071775253975638,
+ "ref_weave_px": 7.94451854458953,
+ "ref_weave_deg": 134.35625428582463,
+ "ref_weave_std": 0.2872109263843086,
+ "body_target": {
+  "mean": 0.381,
+  "p95": 0.684,
+  "over_070_pct": 4.1
+ },
+ "plate_target": {
+  "mean": 0.089,
+  "p95": 0.167,
+  "red_pct": 3.0,
+  "smoke_lift": 0.011,
+  "corner": 0.051
+ }
+}

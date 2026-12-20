@@ -1,0 +1,7 @@
+# Dev-only sysroot: paket -dev GStreamer/GLib diekstrak lokal ke
+# ~/.local/share/noir-lounge/sysroot karena mesin ini belum punya
+# libgstreamer1.0-dev. Setelah paket sistem dipasang lewat apt, file ini boleh
+# dihapus dan build kembali normal.
+[env]
+PKG_CONFIG_PATH = "$HOME/.local/share/noir-lounge/pkgconfig"
+PKG_CONFIG_SYSROOT_DIR = "$HOME/.local/share/noir-lounge/sysroot"

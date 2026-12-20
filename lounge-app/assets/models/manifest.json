@@ -1,0 +1,10 @@
+{
+  "description": "Drop-in GLB replacement manifest for Room 2 Audiophile Lounge placeholders.",
+  "slots": {
+    "speakers": { "glb": null, "scale": 1.0 },
+    "turntable": { "glb": null, "scale": 1.0 },
+    "tube_amp": { "glb": null, "scale": 1.0 },
+    "sofa": { "glb": null, "scale": 1.0 },
+    "side_table": { "glb": null, "scale": 1.0 }
+  }
+}

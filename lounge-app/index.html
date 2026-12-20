@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>NOIR LOUNGE — ROOM 2</title>
+  <style>
+    :root {
+      --amber: #ffcf94;
+      --amber-soft: rgba(255, 196, 128, 0.82);
+      --ink: #0b0a09;
+      --ovw: 101.979167vw;   /* 1958 / 1920 overscan width  */
+      --ovh: 102.037037vh;   /* 1102 / 1080 overscan height */
+      --ovx: -0.989583vw;    /* -19  / 1920 */
+      --ovy: -1.018519vh;    /* -11  / 1080 */
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden;
+      background: var(--ink); color: var(--amber);
+      user-select: none; cursor: default;
+      font-family: "DejaVu Sans Mono", "Liberation Mono", monospace;
+    }
+    #scene {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      overflow: hidden; transform-origin: 50% 50%;
+      will-change: transform; background: var(--ink);
+    }
+    #scene > * { position: absolute; pointer-events: none; }
+    .base-phase {
+      left: var(--ovx); top: var(--ovy); width: var(--ovw); height: var(--ovh);
+      object-fit: fill; image-rendering: auto;
+      opacity: 0; transition: opacity 0.25s linear; will-change: opacity;
+    }
+    .base-phase.on { opacity: 1; }
+    .full-mask {
+      left: var(--ovx); top: var(--ovy); width: var(--ovw); height: var(--ovh);
+      background-size: 100% 100%;
+    }
+    #tube-glow {
+      background: radial-gradient(circle at 50% 50%, #ffb45a 0%, #ff9a3c 55%, rgba(255,140,40,0) 100%);
+      -webkit-mask-image: url('/frames/tube-glow-mask.png');
+      mask-image: url('/frames/tube-glow-mask.png');
+      -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+      -webkit-mask-mode: luminance; mask-mode: luminance;
+      mix-blend-mode: screen; opacity: 0.35;
+      filter: blur(1.2px);
+    }
+    #tv-sheen {
+      -webkit-mask-image: url('/frames/tv-glass-reflection.png');
+      mask-image: url('/frames/tv-glass-reflection.png');
+      -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+      -webkit-mask-mode: luminance; mask-mode: luminance;
+      background: linear-gradient(118deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 28%,
+                  rgba(255,255,255,0) 42%, rgba(255,255,255,0.055) 68%, rgba(255,255,255,0) 82%);
+      mix-blend-mode: screen; opacity: 0.55;
+    }
+    #vinyl-glint {
+      -webkit-mask-image: url('/frames/vinyl-disc.png');
+      mask-image: url('/frames/vinyl-disc.png');
+      -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+      -webkit-mask-mode: luminance; mask-mode: luminance;
+      background: conic-gradient(from 0deg, rgba(255,220,170,0) 0deg, rgba(255,224,180,0.55) 24deg,
+                  rgba(255,220,170,0) 52deg, rgba(255,220,170,0) 180deg, rgba(255,224,180,0.38) 204deg,
+                  rgba(255,220,170,0) 236deg, rgba(255,220,170,0) 360deg);
+      mix-blend-mode: screen; opacity: 0.5;
+    }
+    #overlays { inset: 0; width: 100vw; height: 100vh; }
+    /* Foreground occlusion: a masked copy of the base image above ALL overlays
+       (sofa kiri, sofa kanan, meja samping + headphones). Any overlay pixel that
+       falls behind these objects is mathematically covered by the real render. */
+    #fg-occlusion {
+      left: var(--ovx); top: var(--ovy); width: var(--ovw); height: var(--ovh);
+      pointer-events: none; z-index: 5;
+    }
+    #fg-occlusion .fg-layer {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      background-position: center; background-size: 100% 100%; background-repeat: no-repeat;
+      -webkit-mask-image: url('/frames/lounge-fg-mask.png');
+      mask-image: url('/frames/lounge-fg-mask.png');
+      -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+      -webkit-mask-mode: luminance; mask-mode: luminance;
+      opacity: 0; transition: opacity 0.25s linear; will-change: opacity;
+    }
+    #fg-occlusion .fg-layer.on { opacity: 1; }
+    .ov {
+      position: absolute; left: 0; top: 0; transform-origin: 0 0;
+      pointer-events: none; overflow: visible;
+    }
+
+    /* --- OLED Cinema TV --- */
+    #ov-tv { width: 680px; height: 384px; }
+    #ov-tv .tv-wrap {
+      position: absolute; inset: 0; display: flex; align-items: center;
+      padding: 6.5% 7%; gap: 5.5%; color: #f6e3c8;
+      transition: opacity 0.45s ease;
+    }
+    #ov-tv #tv-mv {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: contain; object-position: center;
+      opacity: 0; transition: opacity 0.45s ease;
+      background: #000000; z-index: 2;
+    }
+    #ov-tv.mv-on #tv-mv { opacity: 1; }
+    #ov-tv.mv-on .tv-wrap, #ov-tv.mv-on #tv-kb, #ov-tv.mv-on .tv-standby { opacity: 0; }
+    #tv-kb {
+      position: absolute; inset: 0; overflow: hidden; opacity: 0;
+      transition: opacity 0.6s ease; background: #060504; z-index: 1;
+    }
+    #ov-tv.kb-on #tv-kb { opacity: 1; }
+    #tv-kb .kb-art {
+      position: absolute; inset: -16%; width: 132%; height: 132%;
+      object-fit: cover; filter: blur(20px) saturate(1.25) brightness(0.44);
+      animation: tvKenBurns 38s ease-in-out infinite alternate;
+      animation-play-state: paused;
+      will-change: transform, opacity; opacity: 0; transition: opacity 0.5s ease;
+    }
+    #tv-kb .kb-art.on { opacity: 0.92; }
+    /* Animasi blur hanya jalan saat fallback art TV benar-benar terlihat. */
+    #ov-tv.kb-on #tv-kb .kb-art.on { animation-play-state: running; }
+    #tv-kb::after {
+      content: ""; position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 45%, rgba(255, 178, 92, 0.16) 0%, rgba(255, 150, 70, 0.05) 40%, rgba(0,0,0,0) 70%),
+        linear-gradient(90deg, rgba(5,4,3,0.62) 0%, rgba(5,4,3,0.32) 55%, rgba(5,4,3,0.62) 100%);
+      box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.72);
+    }
+    #ov-tv .tv-wrap, #ov-tv .tv-standby { position: absolute; inset: 0; z-index: 3; }
+    #ov-tv.standby .tv-wrap { opacity: 0; }
+    #ov-tv .tv-standby {
+      display: flex; align-items: flex-end; justify-content: flex-end;
+      padding: 0 7% 6.5%; opacity: 0; transition: opacity 0.5s ease;
+      font-size: 10px; letter-spacing: 3px; color: rgba(255, 208, 150, 0.26);
+    }
+    #ov-tv.standby .tv-standby { opacity: 1; }
+    @keyframes tvKenBurns {
+      0%   { transform: scale(1.04) translate(-2.2%, -1.4%) rotate(-0.6deg); }
+      50%  { transform: scale(1.13) translate(1.2%, 1.0%) rotate(0.4deg); }
+      100% { transform: scale(1.21) translate(2.4%, -1.8%) rotate(-0.3deg); }
+    }
+    #ov-tv .tv-art-frame {
+      flex: 0 0 43%; aspect-ratio: 1 / 1; height: 82%; border-radius: 3px;
+      background: rgba(255, 210, 160, 0.055);
+      border: 1px solid rgba(255, 200, 140, 0.16);
+      box-shadow: 0 0 42px rgba(0,0,0,0.55) inset, 0 0 28px rgba(255,170,90,0.08);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    #ov-tv .tv-art-frame img {
+      width: 100%; height: 100%; object-fit: cover; opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    #ov-tv .tv-art-frame img.on { opacity: 0.94; }
+    #ov-tv .tv-meta { flex: 1 1 auto; min-width: 0; }
+    #ov-tv .tv-kicker {
+      font-size: 12px; letter-spacing: 3.5px; color: rgba(255, 198, 132, 0.62);
+      margin-bottom: 16px; white-space: nowrap;
+    }
+    #ov-tv .tv-kicker::before {
+      content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 9px;
+      border-radius: 50%; background: #ffb45a; opacity: 0.35; vertical-align: 1px;
+    }
+    #ov-tv.playing .tv-kicker::before { animation: pulse 1.8s ease-in-out infinite; opacity: 0.95; }
+    #ov-tv .tv-title {
+      font-size: 29px; line-height: 1.22; letter-spacing: 0.6px; font-weight: 700;
+      color: #f8e6cc; text-shadow: 0 0 22px rgba(255, 170, 90, 0.24);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    #ov-tv .tv-artist {
+      margin-top: 13px; font-size: 17px; letter-spacing: 1.4px;
+      color: rgba(255, 214, 166, 0.72);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #ov-tv .tv-album {
+      margin-top: 7px; font-size: 13px; letter-spacing: 1.1px;
+      color: rgba(255, 205, 150, 0.42);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* --- WebGL2 surface overlay (credenza lyrics + coffee table UI) --- */
+    #gl-surfaces {
+      position: absolute; left: 0; top: 0; width: 100vw; height: 100vh;
+      pointer-events: none; background: transparent; display: block;
+    }
+
+    /* --- Exit door hit-zone --- */
+    #ov-exit {
+      pointer-events: auto; cursor: pointer;
+      border: 1px solid transparent; border-radius: 3px;
+      transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    #ov-exit .exit-label {
+      position: absolute; left: 50%; bottom: 16%; transform: translate(-50%, 8px);
+      padding: 7px 13px; font-size: 15px; letter-spacing: 2.4px; white-space: nowrap;
+      color: #ffe6c2; background: rgba(14, 10, 7, 0.84);
+      border: 1px solid rgba(255, 190, 110, 0.45);
+      opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #ov-exit:hover {
+      background: radial-gradient(circle at 50% 55%, rgba(255, 168, 76, 0.26) 0%, rgba(255, 150, 60, 0.06) 60%, rgba(255, 150, 60, 0) 100%);
+      border-color: rgba(255, 190, 110, 0.55);
+      box-shadow: 0 0 36px rgba(255, 160, 70, 0.38), inset 0 0 26px rgba(255, 170, 80, 0.20);
+    }
+    #ov-exit:hover .exit-label { opacity: 1; transform: translate(-50%, 0); }
+
+    #boot {
+      position: fixed; inset: 0; z-index: 10; display: flex; align-items: center;
+      justify-content: center; background: var(--ink); color: rgba(255, 206, 148, 0.7);
+      font-size: 12px; letter-spacing: 3px; transition: opacity 0.6s ease;
+    }
+    #boot.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    #toast {
+      position: fixed; right: 28px; bottom: 24px; z-index: 6;
+      font-size: 11px; letter-spacing: 2px; color: rgba(255, 205, 145, 0.55);
+      opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
+    }
+    #toast.on { opacity: 1; }
+
+    @keyframes pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+  </style>
+</head>
+<body>
+  <div id="scene">
+    <img id="base-a" class="base-phase on" src="/frames/lounge-preview.png" alt="">
+    <img id="base-b" class="base-phase" alt="">
+    <div id="tube-glow" class="full-mask"></div>
+    <div id="tv-sheen" class="full-mask"></div>
+    <div id="vinyl-glint" class="full-mask"></div>
+    <div id="overlays">
+      <canvas id="gl-surfaces"></canvas>
+      <div id="ov-tv" class="ov standby">
+        <video id="tv-mv" playsinline muted preload="auto"></video>
+        <div id="tv-kb">
+          <img id="tv-bg-art" class="kb-art" alt="">
+        </div>
+        <div class="tv-wrap">
+          <div class="tv-art-frame"><img id="tv-art" alt=""></div>
+          <div class="tv-meta">
+            <div class="tv-kicker">NOW PLAYING · NOIR LOUNGE</div>
+            <div id="tv-title" class="tv-title">AWAITING SIGNAL</div>
+            <div id="tv-artist" class="tv-artist">SPOTIFY · MPRIS BRIDGE</div>
+            <div id="tv-album" class="tv-album"></div>
+          </div>
+        </div>
+        <div class="tv-standby">STANDBY</div>
+      </div>
+      <div id="ov-exit" class="ov">
+        <span class="exit-label">&larr; GARAGE 44</span>
+      </div>
+    </div>
+    <div id="fg-occlusion">
+      <div id="fg-a" class="fg-layer on"></div>
+      <div id="fg-b" class="fg-layer"></div>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <div id="boot">LOADING DRIVER'S PRIVATE AUDIOPHILE LOUNGE…</div>
+  <script type="module" src="./dist/bundle.js"></script>
+</body>
+</html>
